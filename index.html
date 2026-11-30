@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Tic Tac Toe - By Tlaleng</title>
+<style>
+  body { font-family: Arial; text-align: center; background: #f0f0ff; }
+  h1 { color: #6a1b9a; }
+  #score { font-size: 20px; font-weight: bold; margin: 10px; background: white; display: inline-block; padding: 10px 20px; border-radius: 10px; }
+  #board { display: grid; grid-template-columns: repeat(3, 110px); gap: 10px; justify-content: center; margin: 20px auto; }
+  .cell { width: 110px; height: 110px; background: white; font-size: 60px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+  .cell:hover { background: #e1bee7; }
+  .win { background: gold !important; }
+  button { padding: 12px 20px; font-size: 16px; background: #6a1b9a; color: white; border: none; border-radius: 10px; cursor: pointer; margin: 5px; }
+</style>
+</head>
+<body>
+<h1>Tic Tac Toe - By Tlaleng</h1>
+<div id="score">X: 0 | O: 0 | Draws: 0</div>
+<h2 id="status">Player X's Turn</h2>
+<div id="board"></div>
+<button onclick="resetGame()">Restart Game</button>
+<button onclick="resetScore()">Reset Score</button>
+
+<script>
+  let board = ["", "", "", "", "", "", "", "", ""];
+  let currentPlayer = "X";
+  let gameOver = false;
+  let xWins = 0, oWins = 0, draws = 0;
+  const boardDiv = document.getElementById("board");
+  const status = document.getElementById("status");
+  const scoreDiv = document.getElementById("score");
+
+  function drawBoard() {
+    boardDiv.innerHTML = "";
+    board.forEach((cell, i) => {
+      const div = document.createElement("div");
+      div.className = "cell";
+      div.textContent = cell;
+      div.onclick = () => play(i);
+      div.id = "cell" + i;
+      boardDiv.appendChild(div);
+    });
+  }
+
+  function play(i) {
+    if (board[i] !== "" || gameOver) return;
+    board[i] = currentPlayer;
+    drawBoard();
+    checkWinner();
+    if (!gameOver) {
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      status.textContent = "Player " + currentPlayer + "'s Turn";
+    }
+  }
+
+  function checkWinner() {
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (let w of wins) {
+      if (board[w[0]] && board[w[0]] === board[w[1]] && board[w[0]] === board[w[2]]) {
+        gameOver = true;
+        w.forEach(idx => document.getElementById("cell"+idx).classList.add("win"));
+        status.textContent = "🎉 Player " + board[w[0]] + " Wins! 🎉";
+        if (board[w[0]] === "X") xWins++; else oWins++;
+        updateScore();
+        return;
+      }
+    }
+    if (!board.includes("")) {
+      gameOver = true;
+      status.textContent = "It's a Draw!";
+      draws++;
+      updateScore();
+    }
+  }
+
+  function updateScore() {
+    scoreDiv.textContent = "X: " + xWins + " | O: " + oWins + " | Draws: " + draws;
+  }
+
+  function resetGame() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameOver = false;
+    status.textContent = "Player X's Turn";
+    drawBoard();
+  }
+
+  function resetScore() {
+    xWins = 0; oWins = 0; draws = 0;
+    updateScore();
+    resetGame();
+  }
+
+  drawBoard();
+</script>
+</body>
+</html>
